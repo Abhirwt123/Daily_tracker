@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Activity Tracker</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #fff;
+      --ink: #172033;
+      --muted: #778198;
+      --line: #e9edf4;
+      --blue: #5268e8;
+      --blue2: #e9edff;
+      --green: #1da982;
+      --orange: #f29a45;
+      --red: #e66b78;
+      --shadow: 0 10px 30px rgba(31, 45, 80, .06)
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif
+    }
+
+    button,
+    input,
+    select {
+      font: inherit
+    }
+
+    button {
+      cursor: pointer;
+      border: 0
+    }
+
+    .app {
+      max-width: 1160px;
+      margin: auto;
+      padding: 28px 22px 50px
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 25px
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--blue);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-size: 22px
+    }
+
+    .brand h1 {
+      font-size: 21px;
+      margin: 0;
+      letter-spacing: -.5px
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .today {
+      color: var(--muted);
+      font-size: 13px;
+      text-align: right
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 21px;
+      box-shadow: var(--shadow);
+      min-width: 0
+    }
+
+    .card h2 {
+      font-size: 16px;
+      margin: 0 0 4px;
+      letter-spacing: -.2px
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0 0 18px
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px
+    }
+
+    .stat {
+      background: #fafbfe;
+      border: 1px solid var(--line);
+      padding: 15px;
+      border-radius: 14px
+    }
+
+    .stat .label {
+      color: var(--muted);
+      font-size: 12px
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 23px;
+      margin-top: 5px;
+      letter-spacing: -.7px
+    }
+
+    .stat small {
+      color: var(--muted);
+      font-size: 11px
+    }
+
+    .periods {
+      display: flex;
+      gap: 5px;
+      background: #f2f4f9;
+      padding: 4px;
+      border-radius: 10px
+    }
+
+    .periods button {
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px
+    }
+
+    .periods button.active {
+      background: white;
+      color: var(--ink);
+      box-shadow: 0 1px 4px #1b27401a;
+      font-weight: 650
+    }
+
+    .chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px
+    }
+
+    .chart-wrap {
+      height: 250px;
+      position: relative
+    }
+
+    .chart-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px
+    }
+
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px
+    }
+
+    .field {
+      margin-bottom: 13px
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 650;
+      color: #59647a;
+      margin-bottom: 6px
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      border: 1px solid #dfe4ed;
+      border-radius: 10px;
+      padding: 11px 12px;
+      background: #fff;
+      color: var(--ink);
+      outline: none
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px #5268e81a
+    }
+
+    .duration {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px
+    }
+
+    .primary {
+      width: 100%;
+      padding: 12px;
+      border-radius: 11px;
+      background: var(--blue);
+      color: white;
+      font-weight: 700;
+      margin-top: 2px
+    }
+
+    .primary:hover {
+      filter: brightness(.96)
+    }
+
+    .custom-add {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line)
+    }
+
+    .custom-add input {
+      min-width: 0;
+      flex: 1;
+      border: 1px solid #dfe4ed;
+      border-radius: 9px;
+      padding: 9px 10px
+    }
+
+    .secondary {
+      background: var(--blue2);
+      color: var(--blue);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-weight: 650;
+      font-size: 12px
+    }
+
+    .activity {
+      margin-top: 18px
+    }
+
+    .activity-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px
+    }
+
+    .activity-top h2 {
+      margin: 0
+    }
+
+    .date-input {
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 7px 9px;
+      color: var(--muted);
+      font-size: 12px
+    }
+
+    .entries {
+      display: flex;
+      flex-direction: column;
+      gap: 9px
+    }
+
+    .entry {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px
+    }
+
+    .entry-icon {
+      width: 35px;
+      height: 35px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: #f0f2ff;
+      font-size: 16px
+    }
+
+    .entry-info {
+      flex: 1;
+      min-width: 0
+    }
+
+    .entry-info strong {
+      display: block;
+      font-size: 13px
+    }
+
+    .entry-info span {
+      font-size: 11px;
+      color: var(--muted)
+    }
+
+    .entry-time {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap
+    }
+
+    .delete {
+      background: transparent;
+      color: #a3aabd;
+      font-size: 18px;
+      padding: 4px 7px
+    }
+
+    .delete:hover {
+      color: var(--red)
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 26px 10px;
+      font-size: 13px;
+      border: 1px dashed var(--line);
+      border-radius: 12px
+    }
+
+    .tracks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px
+    }
+
+    .track-chip {
+      background: #f5f6fa;
+      border: 1px solid var(--line);
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      color: #68738a
+    }
+
+    .note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 12px
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #172033;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .2s
+    }
+
+    .toast.show {
+      opacity: 1
+    }
+
+    @media(max-width:800px) {
+      .grid {
+        grid-template-columns: 1fr
+      }
+
+      .app {
+        padding: 18px 14px 35px
+      }
+
+      .stats {
+        gap: 8px
+      }
+
+      .stat {
+        padding: 12px
+      }
+
+      .stat strong {
+        font-size: 20px
+      }
+    }
+
+    @media(max-width:440px) {
+      header {
+        align-items: flex-start
+      }
+
+      header .brand-text{
+        display: none;
+      }
+
+      .today {
+        max-width: 110px
+      }
+
+      .card {
+        padding: 16px
+      }
+
+      .chart-head {
+        align-items: flex-start;
+        flex-direction: column
+      }
+
+      .periods {
+        width: 100%
+      }
+
+      .periods button {
+        flex: 1
+      }
+
+      .form-row {
+        gap: 8px
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .stat strong {
+        font-size: 17px
+      }
+
+      .stat .label {
+        font-size: 11px
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">◷</div>
+        <div class="brand-text">
+          <h1>Daily Activity Tracker</h1>
+          <p>Build awareness. Stay consistent.</p>
+        </div>
+      </div>
+      <div class="today" id="todayLabel"></div>
+    </header>
+
+    <section class="stats">
+      <div class="stat"><span class="label">Study today</span><strong id="studyToday">0h</strong><small>Time invested in
+          learning</small></div>
+      <div class="stat"><span class="label">Phone today</span><strong id="phoneToday">0h</strong><small>Time spent on
+          your phone</small></div>
+      <div class="stat"><span class="label">Tracked today</span><strong id="totalToday">0h</strong><small>Across all
+          activities</small></div>
+    </section>
+
+    <div class="grid">
+      <main>
+        <section class="card">
+          <div class="chart-head">
+            <div>
+              <h2>Activity overview</h2>
+              <p class="sub" style="margin:4px 0 0">See how your time changes over time.</p>
+            </div>
+            <div class="periods" role="group" aria-label="Graph period">
+              <button data-period="week" class="active">1 week</button><button data-period="month">1
+                month</button><button data-period="all">All time</button>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="activityChart" aria-label="Activity graph"></canvas></div>
+          <div class="legend"><span><i class="dot" style="background:#5268e8"></i>Study</span><span><i class="dot"
+                style="background:#f29a45"></i>Phone</span><span><i class="dot" style="background:#1da982"></i>Custom
+              activities</span></div>
+        </section>
+        <section class="card activity">
+          <div class="activity-top">
+            <h2>Daily entries</h2><input class="date-input" type="date" id="entryDate">
+          </div>
+          <div class="entries" id="entriesList"></div>
+        </section>
+      </main>
+
+      <aside>
+        <section class="card">
+          <h2>Log your activity</h2>
+          <p class="sub">Add how much time you spent on an activity.</p>
+          <form id="logForm">
+            <div class="field"><label for="activitySelect">Activity</label><select id="activitySelect"></select></div>
+            <div class="field"><label>Duration</label>
+              <div class="duration"><input id="hours" type="number" min="0" max="24" placeholder="Hours"
+                  value="0"><input id="minutes" type="number" min="0" max="59" placeholder="Minutes" value="0"></div>
+            </div>
+            <div class="field"><label for="logDate">Date</label><input id="logDate" type="date" required></div>
+            <button class="primary" type="submit">＋ Save activity</button>
+          </form>
+          <div class="custom-add"><input id="customName" type="text" maxlength="28"
+              placeholder="Add custom track (e.g. Travel)"><button class="secondary" id="addTrack" type="button">Add
+              track</button></div>
+          <div class="tracks" id="trackChips"></div>
+          <p class="note">Your data is saved only in this browser using local storage. It stays on this device unless
+            you clear browser data.</p>
+        </section>
+      </aside>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    (() => {
+      const KEY = 'dailyActivityTracker_v1';
+      const defaults = [{ name: 'Study', icon: '📚', color: '#5268e8', kind: 'study' }, { name: 'Phone', icon: '📱', color: '#f29a45', kind: 'phone' }];
+      let state = load();
+      let period = 'week';
+      const $ = id => document.getElementById(id);
+      const today = localDate(new Date());
+      function localDate(d) { const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0'); return `${y}-${m}-${day}` }
+      function load() { try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && Array.isArray(x.entries) && Array.isArray(x.tracks)) return x } catch (e) { } return { tracks: defaults, entries: [] } }
+      function save() { localStorage.setItem(KEY, JSON.stringify(state)) }
+      function minsLabel(n) { const h = Math.floor(n / 60), m = n % 60; return h ? `${h}h${m ? ` ${m}m` : ''}` : `${m}m` }
+      function dateLabel(s) { return new Date(s + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) }
+      function track(name) { return state.tracks.find(t => t.name === name) }
+      function notify(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1900) }
+      function setupDates() { $('todayLabel').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' }); $('entryDate').value = today; $('logDate').value = today }
+      function renderSelect() { const s = $('activitySelect'); s.innerHTML = ''; state.tracks.forEach(t => { const o = document.createElement('option'); o.value = t.name; o.textContent = `${t.icon}  ${t.name}`; s.append(o) }) }
+      function renderChips() { $('trackChips').innerHTML = state.tracks.map(t => `<span class="track-chip">${t.icon} ${escapeHtml(t.name)}</span>`).join('') }
+      function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) }
+      function totalFor(date, name) { return state.entries.filter(e => e.date === date && (!name || e.activity === name)).reduce((a, e) => a + e.minutes, 0) }
+      function renderStats() { const st = totalFor(today, 'Study'), ph = totalFor(today, 'Phone'), all = totalFor(today); $('studyToday').textContent = minsLabel(st); $('phoneToday').textContent = minsLabel(ph); $('totalToday').textContent = minsLabel(all) }
+      function renderEntries() {
+        const date = $('entryDate').value; const list = state.entries.filter(e => e.date === date).sort((a, b) => b.createdAt - a.createdAt); const root = $('entriesList'); if (!list.length) { root.innerHTML = '<div class="empty">No activity logged for this date yet.<br>Add your first entry above.</div>'; return }
+        root.innerHTML = list.map(e => { const t = track(e.activity) || { icon: '⏱️' }; return `<div class="entry"><div class="entry-icon">${t.icon}</div><div class="entry-info"><strong>${escapeHtml(e.activity)}</strong><span>${dateLabel(e.date)}</span></div><div class="entry-time">${minsLabel(e.minutes)}</div><button class="delete" data-id="${e.id}" title="Delete entry" aria-label="Delete ${escapeHtml(e.activity)} entry">×</button></div>` }).join('');
+        root.querySelectorAll('.delete').forEach(b => b.addEventListener('click', () => { state.entries = state.entries.filter(e => e.id !== b.dataset.id); save(); renderAll() }))
+      }
+      function rangeDates() {
+        const end = new Date(); end.setHours(12, 0, 0, 0); let start = new Date(end); if (period === 'week') start.setDate(start.getDate() - 6); else if (period === 'month') start.setDate(start.getDate() - 29); else { const dates = state.entries.map(e => e.date).sort(); start = dates.length ? new Date(dates[0] + 'T12:00:00') : new Date(end); if (start > end) start = new Date(end) }
+        const out = []; for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1))out.push(localDate(d)); return out
+      }
+      function drawChart() {
+        const c = $('activityChart'), ctx = c.getContext('2d'), w = c.clientWidth, h = c.clientHeight, dpr = window.devicePixelRatio || 1; c.width = w * dpr; c.height = h * dpr; ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
+        const dates = rangeDates(); const values = dates.map(date => { let study = totalFor(date, 'Study') / 60, phone = totalFor(date, 'Phone') / 60, custom = state.entries.filter(e => e.date === date && !['Study', 'Phone'].includes(e.activity)).reduce((a, e) => a + e.minutes, 0) / 60; return { study, phone, custom } });
+        const max = Math.max(1, ...values.map(v => v.study + v.phone + v.custom)); const step = Math.ceil(max / 4); const top = 12, bottom = 35, left = 38, right = 10, chartH = h - top - bottom, chartW = w - left - right; ctx.font = '10px system-ui'; ctx.textAlign = 'right'; ctx.fillStyle = '#8a93a6'; ctx.strokeStyle = '#edf0f5'; ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) { let val = step * (4 - i), y = top + chartH * i / 4; ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(w - right, y); ctx.stroke(); ctx.fillText(val + 'h', left - 8, y + 3) }
+        const group = chartW / dates.length, bw = Math.min(24, group * .58);
+        values.forEach((v, i) => { let x = left + i * group + (group - bw) / 2, base = top + chartH; const series = [['study', '#5268e8'], ['phone', '#f29a45'], ['custom', '#1da982']]; series.forEach(([key, color]) => { let bh = (v[key] / (step * 4 || 1)) * chartH; if (bh > 0) { ctx.fillStyle = color; roundRect(ctx, x, base - bh, bw, bh, 4); ctx.fill(); base -= bh } }); if (dates.length <= 10 || i % Math.ceil(dates.length / 7) === 0 || i === dates.length - 1) { ctx.fillStyle = '#8a93a6'; ctx.textAlign = 'center'; ctx.fillText(period === 'all' ? dateLabel(dates[i]) : new Date(dates[i] + 'T12:00:00').toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' }), x + bw / 2, h - 12) } });
+        if (!state.entries.length) { ctx.fillStyle = '#929bad'; ctx.textAlign = 'center'; ctx.font = '13px system-ui'; ctx.fillText('Your graph will appear after your first entry.', w / 2, h / 2) }
+      }
+      function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath() }
+      function renderAll() { renderSelect(); renderChips(); renderStats(); renderEntries(); drawChart() }
+      $('logForm').addEventListener('submit', e => { e.preventDefault(); const activity = $('activitySelect').value, hours = Number($('hours').value || 0), minutes = Number($('minutes').value || 0), date = $('logDate').value, total = hours * 60 + minutes; if (!date || !Number.isFinite(total) || total <= 0 || hours < 0 || minutes < 0 || minutes > 59 || hours > 24) { notify('Enter a valid duration and date.'); return } state.entries.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), activity, minutes: total, date, createdAt: Date.now() }); save(); $('hours').value = 0; $('minutes').value = 0; $('entryDate').value = date; renderAll(); notify('Activity saved successfully.') });
+      $('addTrack').addEventListener('click', () => { const name = $('customName').value.trim(); if (!name) return notify('Enter a track name first.'); if (state.tracks.some(t => t.name.toLowerCase() === name.toLowerCase())) return notify('This track already exists.'); state.tracks.push({ name, icon: '⏱️', color: '#1da982', kind: 'custom' }); $('customName').value = ''; save(); renderAll(); notify('Custom track added.') });
+      $('entryDate').addEventListener('change', renderEntries);
+      document.querySelectorAll('[data-period]').forEach(b => b.addEventListener('click', () => { period = b.dataset.period; document.querySelectorAll('[data-period]').forEach(x => x.classList.toggle('active', x === b)); drawChart() }));
+      let resizeTimer; window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(drawChart, 100) });
+      setupDates(); renderAll();
+    })();
+  </script>
+</body>
+
+</html>
